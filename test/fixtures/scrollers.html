@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>scrollers</title>
+    <style>
+      body { margin: 0; width: 4000px; height: 6000px; }
+      /* Centered over the viewport, so the center point hits it. */
+      #inner { position: fixed; top: 25vh; left: 25vw; width: 50vw; height: 50vh; overflow-y: auto; background: #eee; }
+      #inner .tall { height: 3000px; }
+    </style>
+  </head>
+  <body>
+    <div id="inner" hidden><div class="tall">inner scroller</div></div>
+    <script>
+      if (location.hash === '#inner') document.getElementById('inner').hidden = false
+    </script>
+  </body>
+</html>
