@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>hover</title>
+    <style>
+      .menu { display: none; }
+      .open .menu { display: block; }
+    </style>
+  </head>
+  <body>
+    <!-- Script-driven hover menus, like most site nav bars. -->
+    <div id="one" class="item"><button>Products</button><div class="menu">product list</div></div>
+    <div id="two" class="item"><button>Company</button><div class="menu">about us</div></div>
+    <script>
+      window.log = []
+      for (const item of document.querySelectorAll('.item')) {
+        const button = item.querySelector('button')
+        button.addEventListener('mouseenter', () => { item.classList.add('open'); log.push('enter ' + item.id) })
+        button.addEventListener('mouseleave', () => { item.classList.remove('open'); log.push('leave ' + item.id) })
+        button.addEventListener('click', () => log.push('click ' + item.id))
+      }
+    </script>
+  </body>
+</html>
