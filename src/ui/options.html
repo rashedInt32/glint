@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>glint options</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>glint</h1>
+
+      <section>
+        <h2>Hints</h2>
+        <label class="field">
+          <span>Hint letters</span>
+          <input id="hintChars" spellcheck="false" autocomplete="off" />
+          <small>Lowercase, at least 2, no repeats. The first letters go to the biggest targets.</small>
+        </label>
+        <fieldset class="field">
+          <legend>Theme</legend>
+          <label><input type="radio" name="theme" value="auto" /> Auto, matches the page</label>
+          <label><input type="radio" name="theme" value="dark" /> Dark</label>
+          <label><input type="radio" name="theme" value="light" /> Light</label>
+        </fieldset>
+        <div class="preview">
+          <div class="sample dark" id="preview-dark"></div>
+          <div class="sample light" id="preview-light"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Scrolling</h2>
+        <label class="check"><input id="smoothScroll" type="checkbox" /> Smooth scrolling</label>
+        <label class="field inline">
+          <span>Step</span>
+          <input id="scrollStep" type="number" min="10" max="500" step="10" /> px
+        </label>
+      </section>
+
+      <section>
+        <h2>Site rules</h2>
+        <p class="note">Off: glint ignores every key on that site. Pass: those keys go to the site, the rest still work. <code>*.google.com</code> covers google.com and every subdomain.</p>
+        <table id="rules">
+          <thead><tr><th>Site</th><th>Rule</th><th>Keys</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <form id="add-rule" class="add">
+          <input id="rule-host" placeholder="mail.google.com" spellcheck="false" autocomplete="off" />
+          <select id="rule-mode"><option value="off">Off</option><option value="pass">Pass keys</option></select>
+          <input id="rule-keys" placeholder="jk" spellcheck="false" autocomplete="off" disabled />
+          <button type="submit">Add</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Open and search</h2>
+        <label class="field">
+          <span>Search URL</span>
+          <input id="searchUrl" spellcheck="false" autocomplete="off" />
+          <small>Where <code>o</code> and <code>p</code> send words that aren't a URL. Starts with https:// and has <code>%s</code> where the words go.</small>
+        </label>
+        <p class="note">glint asks for these the first time a key needs them. Allow or remove them here any time.</p>
+        <table id="permissions"><tbody></tbody></table>
+      </section>
+
+      <section>
+        <h2>Keys</h2>
+        <table id="keys" class="keys"><tbody></tbody></table>
+      </section>
+
+      <footer>
+        <button id="save" type="button" class="primary">Save</button>
+        <span id="status" role="status"></span>
+      </footer>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
