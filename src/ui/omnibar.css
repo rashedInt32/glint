@@ -1,0 +1,49 @@
+/* The omnibar, in PRISM. The iframe covers the viewport and stays transparent
+   outside the box. Colors come from the same tokens as the hints. */
+:root { color-scheme: light; background: transparent; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+.box {
+  position: absolute; left: 50%; top: 12vh; transform: translateX(-50%);
+  width: min(680px, calc(100vw - 32px)); overflow: hidden;
+  background: var(--bg); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 12px 40px var(--shadow);
+  --rule: color-mix(in srgb, var(--border) 35%, transparent);
+  --selected: color-mix(in srgb, var(--border) 22%, transparent);
+}
+.box[hidden] { display: none; }
+#query {
+  display: block; width: 100%; margin: 0; padding: 14px 18px;
+  font: 16px/1.4 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--fg); caret-color: var(--outline); background: transparent;
+  border: 0; border-bottom: 1px solid var(--rule); outline: none;
+}
+#query::placeholder { color: var(--typed); }
+#query[hidden] { display: none; }
+#rows { list-style: none; margin: 0; padding: 6px 0; }
+#rows:empty { display: none; }
+.row {
+  display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 10px; align-items: baseline;
+  padding: 6px 18px; cursor: default;
+}
+.row[aria-selected="true"] { background: var(--selected); box-shadow: inset 3px 0 0 var(--border); }
+.kind {
+  font: 600 10px/1.6 ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--typed);
+}
+.text { min-width: 0; }
+.title, .url { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.url { font-size: 12px; color: var(--typed); }
+.title:empty { display: none; }
+mark { background: transparent; color: var(--border); font-weight: 700; }
+.row.allow .title { color: var(--border); font-weight: 600; }
+.row.empty { grid-template-columns: 1fr; color: var(--typed); }
+#note { margin: 0; padding: 8px 18px; color: var(--fg); border-top: 1px solid var(--rule); }
+#note[hidden] { display: none; }
+#keys {
+  margin: 0; padding: 7px 18px; border-top: 1px solid var(--rule);
+  font-size: 11px; color: var(--typed);
+}
+#keys kbd { font: 600 11px ui-monospace, "SF Mono", monospace; color: var(--fg); }
