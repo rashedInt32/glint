@@ -1,0 +1,36 @@
+{
+  "name": "glint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Keyboard browsing for Chrome with quiet, good-looking hints.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rashedInt32/glint.git"
+  },
+  "homepage": "https://github.com/rashedInt32/glint#readme",
+  "bugs": {
+    "url": "https://github.com/rashedInt32/glint/issues"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "build:test": "node build.ts --test",
+    "dev": "node build.ts --watch",
+    "size": "node build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "node build.ts --test && vitest run -c vitest.e2e.config.ts",
+    "setup:browser": "puppeteer browsers install chrome",
+    "zip": "node build.ts --zip"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.7",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "puppeteer": "^25.18.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

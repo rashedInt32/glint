@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-test/
+# Screenshots of third-party sites stay local.
+tasks/live-checks/*.png
+*.zip
+.DS_Store
+*.log

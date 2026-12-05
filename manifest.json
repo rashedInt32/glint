@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "glint",
+  "version": "0.0.0",
+  "description": "Keyboard browsing with quiet, good-looking hints.",
+  "minimum_chrome_version": "121",
+  "permissions": ["storage", "sessions", "activeTab"],
+  "optional_permissions": ["tabs", "history", "bookmarks", "clipboardRead", "offscreen"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_start", "all_frames": true, "match_origin_as_fallback": true },
+    { "matches": ["<all_urls>"], "js": ["main.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true, "match_origin_as_fallback": true }
+  ],
+  "action": { "default_title": "glint", "default_popup": "popup.html" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "web_accessible_resources": [
+    { "resources": ["omnibar.html"], "matches": ["<all_urls>"], "use_dynamic_url": true }
+  ]
+}
