@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>find</title>
+    <style>
+      body { margin: 0; padding: 16px; font: 16px/1.5 sans-serif; }
+      .spacer { height: 3000px; }
+    </style>
+  </head>
+  <body>
+    <!-- Visible matches for "needle", in page order: #one, #inlink, #case, #far. -->
+    <p id="one">The first needle sits here.</p>
+    <p><a id="inlink" href="#x">a needle link</a></p>
+    <p id="case">A Needle in caps.</p>
+    <p id="split">Read <a id="doclink" href="#docs">the docs</a> today.</p>
+    <p id="hidden" style="display: none">a hidden needle</p>
+    <p style="visibility: hidden">an invisible needle</p>
+    <textarea>needle in a field</textarea>
+    <script>
+      /* needle in a script */
+      window.seen = []
+      window.addEventListener('keydown', (e) => seen.push(e.key))
+    </script>
+    <div class="spacer"></div>
+    <p id="far">The far needle at the bottom.</p>
+  </body>
+</html>

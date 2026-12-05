@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>find, big page</title>
+  </head>
+  <body>
+    <main id="main"></main>
+    <script>
+      // 20,000 paragraphs, about 1.5 MB of text, each with inline markup.
+      const main = document.getElementById('main')
+      const parts = []
+      for (let i = 0; i < 20000; i++) {
+        parts.push(`<p>Lorem ipsum dolor sit amet, <b>consectetur</b> adipiscing elit, <a href="#p${i}">sed do</a> eiusmod tempor ${i}.</p>`)
+      }
+      main.innerHTML = parts.join('')
+    </script>
+  </body>
+</html>
