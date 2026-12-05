@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>keys</title>
+  </head>
+  <body>
+    <input id="field" type="text" />
+    <div id="editor" contenteditable="true">edit me</div>
+    <script>
+      // The page's own key listeners, like x.com's j/k. They count what reaches them.
+      window.seen = []
+      for (const type of ['keydown', 'keypress', 'keyup']) {
+        window.addEventListener(type, (e) => seen.push(`${type}:${e.key}`), true)
+        document.addEventListener(type, (e) => seen.push(`doc-${type}:${e.key}`))
+      }
+    </script>
+  </body>
+</html>
