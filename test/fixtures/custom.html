@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>custom elements</title>
+  </head>
+  <body>
+    <!-- Like YouTube: focus sits on a custom element, which glint checks for a closed shadow root. -->
+    <yt-like-app id="app" tabindex="0">app shell</yt-like-app>
+    <a href="#x">a link</a>
+    <script>
+      window.seen = []
+      window.addEventListener('keydown', (e) => seen.push(e.key), true)
+      document.getElementById('app').focus()
+    </script>
+  </body>
+</html>
