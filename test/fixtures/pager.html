@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>pager</title>
+  </head>
+  <body>
+    <!-- ]] should skip the long "Next steps" sentence and the hidden link, and pick "Next ›". -->
+    <nav>
+      <a id="home" href="/basic.html?home">Home</a>
+      <a id="steps" href="/basic.html?steps">Next steps for getting started with your new account</a>
+      <a id="hidden-next" href="/basic.html?hidden" style="display: none">Next</a>
+      <a id="prev" href="/pager.html?page=0">‹ Prev</a>
+      <a id="next" href="/pager.html?page=2">Next ›</a>
+      <a id="more" href="/basic.html?more">Learn more</a>
+    </nav>
+    <script>
+      // ?rel adds a rel=next link, which wins over any link text.
+      if (location.search === '?rel') {
+        const link = document.createElement('link')
+        link.rel = 'next'
+        link.href = '/basic.html?rel-next'
+        document.head.append(link)
+      }
+      // ?none leaves no pager links at all.
+      if (location.search === '?none') document.querySelector('nav').remove()
+    </script>
+  </body>
+</html>
