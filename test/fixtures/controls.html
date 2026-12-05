@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>controls</title>
+    <style>
+      body { margin: 0; padding: 24px 60px; font: 15px/1.4 system-ui, sans-serif; background: #fff; }
+      .row { margin: 6px 0; }
+      .pointer { cursor: pointer; display: inline-block; }
+      #cover-wrap { position: relative; display: inline-block; }
+      #cover { position: absolute; inset: 0; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <!-- Every element with data-hint must get a hint. Nothing else may. -->
+    <div class="row"><a id="link" data-hint href="/basic.html#from-controls">plain link</a></div>
+    <div class="row"><a id="js" data-hint href="javascript:window.jsran=1">script link</a></div>
+    <div class="row"><button id="button" data-hint onclick="window.clicks = (window.clicks || 0) + 1">press me</button></div>
+    <div class="row"><input id="text" data-hint type="text" value="hello" /></div>
+    <div class="row"><select id="select" data-hint><option>one</option><option>two</option></select></div>
+    <div class="row"><div id="editor" data-hint contenteditable="true">editable area</div></div>
+    <div class="row"><div id="role-button" data-hint role="button" tabindex="0">role button</div></div>
+    <div class="row"><div id="onclick" data-hint onclick="window.divClicks = (window.divClicks || 0) + 1">onclick region</div></div>
+    <div class="row"><span id="tabindex" data-hint tabindex="0">focusable span</span></div>
+    <div class="row"><div id="pointer" data-hint class="pointer">pointer region</div></div>
+    <div class="row"><div id="pointer-wrap" class="pointer"><a id="inner-link" data-hint href="/basic.html#inner">inner link</a> and plain text</div></div>
+    <div class="row"><input id="checkbox" data-hint type="checkbox" /></div>
+    <div class="row"><div id="open-host"></div> <closed-widget id="closed-host"></closed-widget></div>
+
+    <!-- None of these may get a hint. -->
+    <div class="row">
+      <button id="display-none" style="display: none">x</button>
+      <button id="visibility-hidden" style="visibility: hidden">x</button>
+      <button id="opacity-zero" style="opacity: 0">x</button>
+      <button id="disabled" disabled>x</button>
+      <button id="aria-disabled" aria-disabled="true">x</button>
+      <span id="cover-wrap"><button id="covered">covered</button><span id="cover"></span></span>
+      <button id="zero" style="width: 0; height: 0; padding: 0; border: 0; overflow: hidden">x</button>
+    </div>
+    <div style="height: 3000px"></div>
+    <button id="offscreen">far below</button>
+
+    <script>
+      const open = document.getElementById('open-host').attachShadow({ mode: 'open' })
+      open.innerHTML = '<button id="shadow-open">shadow open</button>'
+      const closed = document.getElementById('closed-host').attachShadow({ mode: 'closed' })
+      closed.innerHTML = '<button onclick="window.closedClicks = (window.closedClicks || 0) + 1">shadow closed</button>'
+    </script>
+  </body>
+</html>

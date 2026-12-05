@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>hostile</title>
+    <!-- Page CSS that would wreck an overlay living in the light DOM. -->
+    <style>
+      body { margin: 0; padding: 24px; background: #111; color: #eee; font: 15px system-ui, sans-serif; }
+      * { font-size: 40px !important; color: red !important; letter-spacing: 9px !important; }
+      div, span { display: inline !important; position: static !important; opacity: 0.2 !important; }
+      glint-ui, [popover] { display: none !important; visibility: hidden !important; }
+      ::backdrop { background: rgba(255, 0, 0, 0.8) !important; }
+    </style>
+  </head>
+  <body>
+    <a id="a" href="/a">one</a> <button id="b">two</button>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>timeline</title>
+    <style>
+      body { margin: 0; background: #000; color: #e7e9ea; font: 15px/20px system-ui, sans-serif; }
+      main { width: 600px; margin: 0 auto; border-inline: 1px solid #2f3336; }
+      a { color: #1d9bf0; text-decoration: none; }
+      .tweet { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #2f3336; cursor: pointer; }
+      .avatar { display: block; width: 40px; height: 40px; border-radius: 50%; background: #333; }
+      .head a:first-child { color: #e7e9ea; font-weight: 700; }
+      .head .muted { color: #71767b; }
+      .actions { display: flex; justify-content: space-between; margin-top: 12px; max-width: 420px; }
+      .actions button, .actions a { background: none; border: 0; color: #71767b; font: inherit; padding: 0 4px; cursor: pointer; }
+      /* Invisible controls laid over the text, like the ones Vimium hints on x.com. */
+      .ghosts { position: absolute; top: 34px; left: 68px; width: 260px; display: flex; justify-content: space-between; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <article id="t1" class="tweet" role="article" tabindex="0" data-hint>
+        <a id="t1-avatar" data-hint href="/u/theo"><span class="avatar"></span></a>
+        <div>
+          <div class="head">
+            <a id="t1-name" href="/u/theo">Theo</a> <a id="t1-handle" class="muted" href="/u/theo">@theo</a>
+            <span class="muted">·</span> <a id="t1-time" data-hint class="muted" href="/status/1">7h</a>
+          </div>
+          <div class="text">Lesson learned. We will close the source of T3 Code tonight. You guys are not responsible with open source, says <a id="t1-mention" data-hint href="/u/kepano">@kepano</a></div>
+          <div class="actions">
+            <button id="t1-reply" data-hint>136</button><button id="t1-repost" data-hint>237</button><button id="t1-like" data-hint>3.9K</button>
+            <a id="t1-views" data-hint href="/status/1/analytics">592K</a><button id="t1-bookmark" data-hint>Save</button><button id="t1-share" data-hint>Share</button>
+          </div>
+        </div>
+        <div class="ghosts"><button>a</button><button>b</button><button>c</button><button>d</button></div>
+      </article>
+      <article id="t2" class="tweet" role="article" tabindex="0" data-hint>
+        <a id="t2-avatar" data-hint href="/u/theo"><span class="avatar"></span></a>
+        <div>
+          <div class="head">
+            <a id="t2-name" href="/u/theo">Theo</a> <a id="t2-handle" class="muted" href="/u/theo">@theo</a>
+            <span class="muted">·</span> <a id="t2-time" data-hint class="muted" href="/status/2">8h</a>
+          </div>
+          <div class="text">Same author, second post. Its author links still need their own hint.</div>
+          <div class="actions">
+            <button id="t2-reply" data-hint>12</button><button id="t2-repost" data-hint>3</button><button id="t2-like" data-hint>40</button>
+            <a id="t2-views" data-hint href="/status/2/analytics">2K</a><button id="t2-bookmark" data-hint>Save</button><button id="t2-share" data-hint>Share</button>
+          </div>
+        </div>
+      </article>
+      <p id="prose" style="padding: 24px 16px; margin: 0">Some words before an <a id="inline" data-hint href="/inline">inline link</a> in running text, and a <a id="roomy-wrap-ref" data-hint href="/second">second link</a> after it.</p>
+      <div style="padding: 0 16px 24px 80px"><a id="roomy" data-hint href="/roomy">link with room on its left</a></div>
+    </main>
+  </body>
+</html>
