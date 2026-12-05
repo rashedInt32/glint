@@ -1,0 +1,62 @@
+[
+  {
+    "site": "github",
+    "tool": "glint",
+    "hints": 85,
+    "ms": 26
+  },
+  {
+    "site": "wikipedia",
+    "tool": "glint",
+    "hints": 111,
+    "ms": 31
+  },
+  {
+    "site": "mdn",
+    "tool": "glint",
+    "hints": 56,
+    "ms": 41
+  },
+  {
+    "site": "youtube",
+    "tool": "glint",
+    "hints": 22,
+    "ms": 17
+  },
+  {
+    "site": "stackoverflow",
+    "tool": "glint",
+    "hints": 2,
+    "ms": 4
+  },
+  {
+    "site": "github",
+    "tool": "vimium",
+    "hints": 113,
+    "ms": 28
+  },
+  {
+    "site": "wikipedia",
+    "tool": "vimium",
+    "hints": 123,
+    "ms": 28
+  },
+  {
+    "site": "mdn",
+    "tool": "vimium",
+    "hints": 58,
+    "ms": 49
+  },
+  {
+    "site": "youtube",
+    "tool": "vimium",
+    "hints": 43,
+    "ms": 19
+  },
+  {
+    "site": "stackoverflow",
+    "tool": "vimium",
+    "hints": 2,
+    "ms": 8
+  }
+]
