@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>frames</title>
+    <style>
+      body { margin: 8px; font: 14px sans-serif; }
+      iframe { display: block; width: 360px; height: 150px; margin: 6px 0; border: 1px solid #888; }
+      #far { position: absolute; top: 3000px; }
+      #gone { display: none; }
+    </style>
+  </head>
+  <body>
+    <a id="top-link" href="#top">top link</a>
+    <!-- Visible: same origin, cross origin, srcdoc. Not visible: far below, display:none. -->
+    <iframe id="same" src="frame-child.html?same"></iframe>
+    <iframe id="cross"></iframe>
+    <iframe id="doc" srcdoc='<a id="d1" href="#d1">srcdoc link</a>'></iframe>
+    <iframe id="far" src="frame-child.html?far"></iframe>
+    <iframe id="gone" src="frame-child.html?gone"></iframe>
+    <script>
+      // Same server under another host name, so a different site and a separate process.
+      document.getElementById('cross').src = `${location.protocol}//glint.test:${location.port}/frame-child.html?cross`
+    </script>
+  </body>
+</html>

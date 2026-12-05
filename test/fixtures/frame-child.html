@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>child frame</title>
+    <style>
+      body { margin: 6px; font: 14px sans-serif; }
+      #tall { height: 2000px; }
+    </style>
+  </head>
+  <body>
+    <a id="c1" href="#one">child one</a>
+    <a id="c2" href="#two">child two</a>
+    <p id="spot">plain text to click into</p>
+    <div id="tall"></div>
+    <script>
+      window.seen = []
+      window.addEventListener('keydown', (e) => seen.push(e.key), true)
+    </script>
+  </body>
+</html>
