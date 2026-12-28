@@ -9,7 +9,7 @@
 import type { KeyEventLike } from './engine'
 import { blockTags, indexPage } from './find'
 import { labelSet } from './hints/labels'
-import type { PickerStatus } from './jump'
+import { labelMemory, type PickerStatus } from './jump'
 
 export type Point = [node: Text, offset: number]
 
@@ -144,8 +144,13 @@ function collect(): Target[] {
     add(nodes, true)
   }
 
-  // Reading order, so the blocks nearest the top get the one-letter labels.
-  return targets.sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left).slice(0, maxBlocks)
+  // Page order, so the earliest blocks get the one-letter labels. Screen
+  // position would reshuffle the labels whenever the page scrolls under a
+  // pinned menu.
+  const following = Node.DOCUMENT_POSITION_FOLLOWING
+  return targets
+    .sort((a, b) => (a.start[0] === b.start[0] ? 0 : a.start[0].compareDocumentPosition(b.start[0]) & following ? -1 : 1))
+    .slice(0, maxBlocks)
 }
 
 export function openBlocks(deps: BlocksDeps): Blocks {
@@ -153,23 +158,24 @@ export function openBlocks(deps: BlocksDeps): Blocks {
   deps.layer.append(chips)
   let targets: Target[] = []
   let typed = ''
+  const drawn = labelMemory(chips)
 
   function paint(): void {
-    chips.replaceChildren()
+    drawn.begin()
     for (const t of targets) {
       if (!t.label.startsWith(typed)) continue
-      const chip = document.createElement('div')
+      const chip = drawn.chip(t.start[0], t.start[1], t.label)
       const before = !t.inline && t.box.left >= gutter
-      chip.className = before ? 'hint before' : 'hint'
+      chip.classList.toggle('before', before)
       const done = document.createElement('span')
       done.className = 'typed'
       done.textContent = typed
-      chip.append(done, t.label.slice(typed.length))
+      chip.replaceChildren(done, t.label.slice(typed.length))
       chip.style.left = `${before ? t.box.left - 4 : t.box.left}px`
       chip.style.top = `${t.box.top + (t.box.height - 17) / 2}px`
       if (__TEST__) chip.dataset.for = t.start[0].parentElement?.closest('[id]')?.id ?? ''
-      chips.append(chip)
     }
+    drawn.end()
     if (__TEST__) document.documentElement.dataset.glintBlocks = String(targets.length)
   }
 

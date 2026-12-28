@@ -131,7 +131,7 @@ export function pointAt(b: PageBlock, offset: number, end: boolean): [Text, numb
 }
 
 // A live range for a match, for measuring, scrolling and selecting.
-const toRange = (r: AbstractRange): Range => {
+export const toRange = (r: AbstractRange): Range => {
   const range = document.createRange()
   range.setStart(r.startContainer, r.startOffset)
   range.setEnd(r.endContainer, r.endOffset)
@@ -156,6 +156,7 @@ const highlightCss = `
 ::highlight(glint-find) { background-color: rgba(140, 111, 240, 0.4); }
 ::highlight(glint-find-current) { background-color: #ffd84d; color: #111; }
 ::highlight(glint-jump) { background-color: rgba(140, 111, 240, 0.4); }
+::highlight(glint-jump-current) { background-color: #ffd84d; color: #111; }
 `
 
 let sheet: CSSStyleSheet | null = null

@@ -16,9 +16,12 @@ afterAll(async () => {
   await h?.close()
 })
 
-async function openFixture(name: string): Promise<Page> {
+// Motion is off unless a test asks for it, so the cursor is where it's going
+// the moment a key returns.
+async function openFixture(name: string, motion = false): Promise<Page> {
   const page = await h.open(name)
   await page.setViewport({ width: 1000, height: 700 })
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion ? 'no-preference' : 'reduce' }])
   await page.waitForSelector('html[data-glint="ready"]')
   return page
 }
@@ -37,6 +40,16 @@ const selected = (page: Page) => page.evaluate(() => getSelection()?.toString() 
 const mode = (page: Page) => page.evaluate(() => document.documentElement.dataset.glintVisual ?? '')
 const finding = (page: Page) => page.evaluate(() => document.documentElement.dataset.glintFind ?? '')
 const jumpCount = (page: Page) => page.evaluate(() => document.documentElement.dataset.glintJump ?? '')
+// The jump's current match and the total, as the pill shows them: "2/5".
+const jumpAt = (page: Page) => page.evaluate(() => document.documentElement.dataset.glintJumpAt ?? '')
+const scrolled = (page: Page) => page.evaluate(() => Math.round(scrollY))
+
+// A key with a modifier held, like Ctrl+n or Shift+Tab.
+async function chord(page: Page, modifier: 'Control' | 'Shift', key: string): Promise<void> {
+  await page.keyboard.down(modifier)
+  await page.keyboard.press(key as KeyInput)
+  await page.keyboard.up(modifier)
+}
 const copied = (page: Page, want: string) =>
   page.waitForFunction(async (text) => (await navigator.clipboard.readText()) === text, {}, want)
 
@@ -45,7 +58,13 @@ const chips = (page: Page) =>
   page.evaluate(() => {
     const root = document.querySelector('glint-ui')?.shadowRoot
     return [...(root?.querySelectorAll<HTMLElement>('.hint') ?? [])]
-      .map((el) => ({ label: el.textContent ?? '', for: el.dataset.for ?? '', top: el.getBoundingClientRect().top, left: el.getBoundingClientRect().left }))
+      .map((el) => ({
+        label: el.textContent ?? '',
+        for: el.dataset.for ?? '',
+        fading: el.classList.contains('in'),
+        top: el.getBoundingClientRect().top,
+        left: el.getBoundingClientRect().left,
+      }))
       .sort((a, b) => a.top - b.top || a.left - b.left)
   })
 
@@ -283,7 +302,9 @@ test('s from the page lands the cursor on a label; V and 4j take the code block'
   await press(page, 's')
   expect(await mode(page)).toBe('jump')
   await page.keyboard.type('imp')
-  expect(await jumpCount(page)).toBe('2')
+  // Three on the page. The two on screen get labels, and the page stays put.
+  expect(await jumpAt(page)).toBe('1/3')
+  expect(await scrolled(page)).toBe(0)
   const labels = await chips(page)
   expect(labels).toHaveLength(2)
   await press(page, labels[0]!.label)
@@ -326,7 +347,7 @@ test('a match can run across the spans of highlighted code', async () => {
   expect(await selected(page)).toBe('function shallowEqual(a, b) {')
 })
 
-test('labels skip letters that could continue the search; text off screen has none', async () => {
+test('labels skip letters that could continue the search', async () => {
   const page = await openLayout()
   await press(page, 's')
   await page.keyboard.type('as')
@@ -340,8 +361,66 @@ test('labels skip letters that could continue the search; text off screen has no
   expect(await mode(page)).toBe('jump')
   expect(Number(await jumpCount(page))).toBeGreaterThan(0)
   await press(page, 'Backspace', 'Backspace', 'Backspace')
-  await page.keyboard.type('zebra')
+  await page.keyboard.type('qqq')
   expect(await jumpCount(page)).toBe('0')
+  expect(await jumpAt(page)).toBe('')
+})
+
+test('s searches the whole page: a count, keys that step and scroll, Enter picks the current match', async () => {
+  const page = await openLayout()
+  await press(page, 'v', 's')
+  await page.keyboard.type('zebra')
+  // Both matches are below the fold. The page scrolls to the first, which then gets a label.
+  expect(await jumpAt(page)).toBe('1/2')
+  const first = await scrolled(page)
+  expect(first).toBeGreaterThan(1000)
+  expect(await chips(page)).toHaveLength(1)
+  await press(page, 'Tab')
+  expect(await jumpAt(page)).toBe('2/2')
+  const second = await scrolled(page)
+  expect(second).toBeGreaterThan(first + 1000)
+  // Each step key, around the ends of the page and back.
+  await chord(page, 'Control', 'n')
+  expect(await jumpAt(page)).toBe('1/2')
+  expect(await scrolled(page)).toBe(first)
+  await chord(page, 'Control', 'p')
+  expect(await jumpAt(page)).toBe('2/2')
+  await chord(page, 'Shift', 'Tab')
+  expect(await jumpAt(page)).toBe('1/2')
+  await press(page, 'ArrowDown')
+  expect(await jumpAt(page)).toBe('2/2')
+  await press(page, 'ArrowUp', 'Tab', 'Enter')
+  expect(await mode(page)).toBe('cursor')
+  expect(await under(page)).toBe('z')
+  expect(await startsIn(page)).toBe('farther')
+  expect(await scrolled(page)).toBe(second)
+})
+
+test('typing on keeps the current match; a step moves on from it; Esc scrolls back', async () => {
+  const page = await openLayout()
+  await press(page, 's')
+  await page.keyboard.type('im')
+  await press(page, 'Tab')
+  expect(await jumpAt(page)).toBe('2/3')
+  // One more letter and the second "import" is still the current match.
+  await page.keyboard.type('p')
+  expect(await jumpAt(page)).toBe('2/3')
+  await press(page, 'Tab')
+  expect(await jumpAt(page)).toBe('3/3')
+  expect(await scrolled(page)).toBeGreaterThan(2000)
+  await press(page, 'Escape')
+  expect(await mode(page)).toBe('')
+  expect(await scrolled(page)).toBe(0)
+  // In a selection, a far match extends it all the way there.
+  await press(page, 's')
+  await page.keyboard.type('Drill')
+  await press(page, 'Enter', 'v', 's')
+  await page.keyboard.type('far below')
+  expect(await jumpAt(page)).toBe('1/1')
+  await press(page, 'Enter')
+  expect(await mode(page)).toBe('char')
+  expect(flat(await selected(page)).startsWith('Drill Write the check')).toBe(true)
+  expect(flat(await selected(page)).endsWith('zebra below the fold another zebra')).toBe(true)
 })
 
 test('Esc in a jump goes back to where s was pressed', async () => {
@@ -403,4 +482,99 @@ test('S picks inline code on its own, replaces a selection, and Esc backs out', 
   await press(page, 'Escape')
   expect(await mode(page)).toBe('cursor')
   expect(await under(page)).toBe('.')
+})
+
+// What's animating in glint's layer right now.
+const motion = (page: Page) =>
+  page.evaluate(() => {
+    const root = document.querySelector('glint-ui')?.shadowRoot
+    const cursor = root?.querySelector<HTMLElement>('.vcursor')
+    return {
+      glide: cursor ? getComputedStyle(cursor).transitionDuration : '',
+      fading: [...(root?.querySelectorAll('.hint.in') ?? [])].length,
+      labels: [...(root?.querySelectorAll('.hint') ?? [])].length,
+      pillIn: !!root?.querySelector('.visualpill .face.in'),
+      pillOut: !!root?.querySelector('.visualpill .face.out'),
+      faces: [...(root?.querySelectorAll('.visualpill .face') ?? [])].length,
+    }
+  })
+
+// Tags the label elements on screen, to tell later whether a repaint kept them.
+const mark = (page: Page) =>
+  page.evaluate(() => {
+    for (const el of document.querySelector('glint-ui')!.shadowRoot!.querySelectorAll<HTMLElement>('.hint')) el.dataset.seen = '1'
+  })
+
+const kept = (page: Page) =>
+  page.evaluate(() => {
+    const all = [...document.querySelector('glint-ui')!.shadowRoot!.querySelectorAll<HTMLElement>('.hint')]
+    return { labels: all.length, same: all.filter((el) => el.dataset.seen === '1').length }
+  })
+
+test('the cursor glides on a key but not on a scroll, labels fade in once, the pill cross-fades', async () => {
+  const page = await openFixture('visual-layout.html', true)
+  await press(page, 'v')
+  // The pill's first words have nothing to fade from.
+  expect(await motion(page)).toMatchObject({ pillIn: false, faces: 1 })
+  const from = await cursor(page)
+  await press(page, 'j', 'j')
+  expect((await motion(page)).glide).toContain('0.08s')
+  await page.waitForFunction(
+    (top) => (document.querySelector('glint-ui')?.shadowRoot?.querySelector('.vcursor')?.getBoundingClientRect().top ?? 0) > top + 40,
+    {},
+    from!.top,
+  )
+  // Scrolling drops the glide, so the cursor can't trail behind the text.
+  await page.evaluate(() => scrollBy(0, 30))
+  await page.waitForFunction(() => {
+    const el = document.querySelector('glint-ui')?.shadowRoot?.querySelector<HTMLElement>('.vcursor')
+    return !!el && !el.classList.contains('glide')
+  })
+  expect((await motion(page)).glide).toBe('0s')
+
+  // Cursor to Jump: the old words fade out under the new ones, then go.
+  await press(page, 's')
+  expect(await motion(page)).toMatchObject({ pillIn: true, pillOut: true, faces: 2 })
+  await page.waitForFunction(() => document.querySelector('glint-ui')?.shadowRoot?.querySelectorAll('.visualpill .face').length === 1)
+  // Typing repaints the pill in place: no fade per letter. A label that stays
+  // on its match keeps its element, so its fade isn't cut short or run again.
+  await page.keyboard.type('im')
+  expect(await motion(page)).toMatchObject({ pillOut: false, faces: 1, labels: 2, fading: 2 })
+  await mark(page)
+  await page.keyboard.type('p')
+  expect(await kept(page)).toEqual({ labels: 2, same: 2 })
+  await press(page, 'Escape', 'Escape')
+
+  // Every block label is new at first. A scroll reads the screen again and
+  // moves the same label elements, so none of them fade twice.
+  await press(page, 'S')
+  const first = await chips(page)
+  expect(first.length).toBeGreaterThan(5)
+  expect(first.every((c) => c.fading)).toBe(true)
+  await mark(page)
+  const drill = first.find((c) => c.for === 'drill')!
+  await page.evaluate(() => scrollBy(0, 10))
+  await page.waitForFunction(
+    (top) => {
+      const chip = document.querySelector('glint-ui')?.shadowRoot?.querySelector<HTMLElement>('.hint[data-for="drill"]')
+      return !!chip && Math.abs(chip.getBoundingClientRect().top - (top - 10)) < 1
+    },
+    {},
+    drill.top,
+  )
+  expect(await kept(page)).toEqual({ labels: first.length, same: first.length })
+})
+
+test('with reduced motion nothing glides or fades', async () => {
+  const page = await openLayout()
+  await press(page, 'v', 'j')
+  expect((await motion(page)).glide).toBe('0s')
+  await press(page, 's')
+  expect(await motion(page)).toMatchObject({ pillIn: false, pillOut: false, faces: 1 })
+  await press(page, 'Escape', 'S')
+  const fade = await page.evaluate(() => {
+    const chip = document.querySelector('glint-ui')?.shadowRoot?.querySelector('.hint.in')
+    return chip ? getComputedStyle(chip).animationName : 'missing'
+  })
+  expect(fade).toBe('none')
 })

@@ -176,6 +176,8 @@ export function createVisual(deps: VisualDeps): Feature {
     line: boolean
     overlay: Overlay
     pill: HTMLElement
+    // Which mode the pill names now. A change of mode cross-fades its words.
+    face: string
     cursor: HTMLElement
     g: boolean
     count: number
@@ -198,31 +200,50 @@ export function createVisual(deps: VisualDeps): Feature {
     return el
   }
 
+  const stillMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches
+
   function paintPill(): void {
     if (!s) return
     const status = s.picker?.status()
+    const face = span('face', '')
     if (status) {
       const query = status.query === undefined ? [] : [span('query', status.query)]
-      s.pill.replaceChildren(span('', status.title), ...query, span('keys', status.tip))
+      face.append(span('', status.title), ...query, span('keys', status.tip))
     } else if (s.phase === 'cursor') {
       const starts = s.line ? 'Enter selects lines' : 'v selects'
-      s.pill.replaceChildren(span('', 'Cursor'), span('keys', `${starts}, s jumps, S picks a block`))
+      face.append(span('', 'Cursor'), span('keys', `${starts}, s jumps, S picks a block`))
     } else {
-      s.pill.replaceChildren(span('', s.line ? 'Visual line' : 'Visual'), span('keys', 'y copies, Esc goes back'))
+      face.append(span('', s.line ? 'Visual line' : 'Visual'), span('keys', 'y copies, Esc goes back'))
     }
+    // The same mode repaints in place, as when a jump's typed text grows. A
+    // new mode fades in over the old one, which fades out and is removed.
+    const name = face.firstElementChild?.textContent ?? ''
+    const old = s.pill.querySelector('.face:not(.out)')
+    s.pill.querySelectorAll('.face.out').forEach((el) => el.remove())
+    if (old && s.face && s.face !== name && !stillMotion()) {
+      old.classList.add('out')
+      setTimeout(() => old.remove(), 140)
+      face.classList.add('in')
+    } else {
+      old?.remove()
+    }
+    s.face = name
+    s.pill.append(face)
     if (__TEST__) {
       document.documentElement.dataset.glintVisual = s.picker?.name ?? (s.phase === 'cursor' ? 'cursor' : s.line ? 'line' : 'char')
     }
   }
 
   // The block cursor, or the bar at a selection's moving end. `ping` rings it
-  // once, to catch the eye.
-  function placeCursor(ping = false): void {
+  // once, to catch the eye. `glide` slides it there; following a scroll it
+  // has to stay stuck to the text, so that passes false.
+  function placeCursor(ping = false, glide = true): void {
     if (!s) return
     const block = s.phase === 'cursor'
     const at = s.bare ? null : block ? blockBox(sel()) : barBox(sel())
     s.cursor.hidden = !at
     if (!at) return
+    s.cursor.classList.toggle('glide', glide)
     s.cursor.classList.toggle('block', block)
     s.cursor.style.left = `${at.left}px`
     s.cursor.style.top = `${at.top}px`
@@ -241,7 +262,7 @@ export function createVisual(deps: VisualDeps): Feature {
   const onScroll = (): void => {
     frame ||= requestAnimationFrame(() => {
       frame = 0
-      placeCursor()
+      placeCursor(false, false)
     })
     if (!s?.picker) return
     clearTimeout(settle)
@@ -269,7 +290,7 @@ export function createVisual(deps: VisualDeps): Feature {
     addEventListener('scroll', onScroll, { capture: true, passive: true })
     addEventListener('resize', onScroll)
     deps.find.watch(onMatch)
-    return (s = { phase: 'cursor', line, overlay, pill, cursor, g: false, count: 0, bare: false, picker: null })
+    return (s = { phase: 'cursor', line, overlay, pill, face: '', cursor, g: false, count: 0, bare: false, picker: null })
   }
 
   function exit(clear: boolean): void {

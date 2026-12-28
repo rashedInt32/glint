@@ -107,7 +107,22 @@ const css = `
   opacity: 0; animation: ping 0.6s ease-out;
 }
 @keyframes ping { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .vcursor.ping::after { animation: none; } }
+/* A key press slides the cursor to its new place. Scrolling doesn't: it must stick to the text. */
+.vcursor.glide { transition: left 80ms ease-out, top 80ms ease-out, width 80ms ease-out, height 80ms ease-out; }
+/* Jump and block labels fade in the first time they show. */
+.hint.in { animation: fadein 100ms ease-out; }
+/* The pill's old words fade out under the new ones when the mode changes. */
+.visualpill .face.in { animation: fadein 120ms ease-out; }
+.visualpill .face.out {
+  position: absolute; left: 50%; top: 4px; transform: translateX(-50%);
+  animation: fadeout 120ms ease-out forwards;
+}
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeout { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vcursor.ping::after, .hint.in, .visualpill .face { animation: none; }
+  .vcursor.glide { transition: none; }
+}
 
 /* frames: styles below */
 
