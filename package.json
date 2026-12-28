@@ -22,7 +22,8 @@
     "test": "vitest run",
     "test:e2e": "node build.ts --test && vitest run -c vitest.e2e.config.ts",
     "setup:browser": "puppeteer browsers install chrome",
-    "zip": "node build.ts --zip"
+    "zip": "node build.ts --zip",
+    "icons": "node scripts/icons.ts"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.7",

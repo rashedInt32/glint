@@ -1,5 +1,5 @@
 // Bundles the extension. `--test` builds dist-test/ with test hooks on.
-// `--watch` rebuilds on change; manifest and HTML are copied once at start.
+// `--watch` rebuilds on change; manifest, HTML and icons are copied once at start.
 // `--zip` also packs dist/ into glint-<version>.zip for upload.
 import * as esbuild from 'esbuild'
 import { execFileSync } from 'node:child_process'
@@ -25,6 +25,8 @@ const entries = [
 const pages = [
   'src/ui/popup.html', 'src/ui/options.html', 'src/ui/options.css',
   'src/ui/omnibar.html', 'src/ui/omnibar.css', 'src/ui/offscreen.html',
+  // Drawn and rendered by scripts/icons.ts.
+  'assets/icon-16.png', 'assets/icon-32.png', 'assets/icon-48.png', 'assets/icon-128.png',
 ]
 
 const options = (entry: (typeof entries)[number]): esbuild.BuildOptions => ({

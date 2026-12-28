@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["chrome", "node"]
   },
-  "include": ["src", "test", "build.ts", "vitest.config.ts", "vitest.e2e.config.ts", "globals.d.ts"]
+  "include": ["src", "test", "scripts", "build.ts", "vitest.config.ts", "vitest.e2e.config.ts", "globals.d.ts"]
 }
