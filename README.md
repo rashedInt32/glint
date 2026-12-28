@@ -27,16 +27,19 @@ the s[EF]rce of T3 Code[FF]night         the source of T3 Code tonight
 - **Short labels where they count.** Bigger targets get one-letter labels.
 - **Filter by text.** Press `/` in hint mode and type part of a link's text.
   One match clicks right away.
-- **The rest of Vimium.** Find, visual mode, marks, the omnibar, tab search,
-  counts and the tab keys. Find paints matches without touching the page.
+- **Selecting starts where I say.** `v` shows a cursor first and selects
+  nothing until I start it. `s` jumps the cursor to any text on screen, like
+  flash.nvim. `S` labels each paragraph and code block, and a label selects it.
+- **The rest of Vimium.** Find, marks, the omnibar, tab search, counts and the
+  tab keys. Find paints matches without touching the page.
 - **Above pop-ups.** Hints draw in the browser's top layer, over open dialogs.
 - **Per-site off switch.** Click the toolbar button on any site.
 - **No idle cost.** No timers or observers. Nothing runs until I press a key.
 
 ## Keys
 
-The defaults are Vimium's. They work anywhere on a page except inside a text
-field, where every key types as usual. `Esc` leaves the field, and then glint's
+The defaults are Vimium's, plus `s` and `S` for selecting. They work anywhere on
+a page except inside a text field, where every key types as usual. `Esc` leaves the field, and then glint's
 keys work again.
 
 - `⌥` is Option on a Mac and Alt on Windows and Linux.
@@ -116,31 +119,63 @@ to the page until there's a search, so a site's own `n` and `N` keep working.
 
 ### Select text
 
-| Key | What it does |
-|---|---|
-| `v` | Start selecting with the keyboard. It starts at the find match, my current selection, or the first text on screen. |
-| `V` | The same, by whole lines. |
-
-While selecting:
+Selecting takes two steps, like Vim. First a cursor, then a selection from it.
 
 | Key | What it does |
 |---|---|
-| `h` `l`, `←` `→` | Extend one letter left or right. |
-| `j` `k`, `↓` `↑` | Extend one line down or up. |
-| `w` | Extend to the start of the next word. |
-| `e` | Extend to the end of the word. |
-| `b` | Extend back one word. |
-| `0` | Extend to the start of the line. |
-| `$` | Extend to the end of the line. |
-| `gg` | Extend to the top of the page. |
-| `G` | Extend to the bottom of the page. |
+| `v` | Show a cursor on the page. Nothing is selected yet. |
+| `V` | The same, ready to select whole lines. |
+| `s` | Jump: put the cursor on any text on screen. |
+| `S` | Label every block of text on screen. Pressing a label selects that block. |
+
+The cursor first shows at the find match, else a caret I placed with the mouse,
+else where I last left it on this page, else the first line of the page's main
+text. That is only a first guess. The cursor reaches every visible letter,
+menus and pinned bars included. If I already selected text with the mouse, `v`
+skips the cursor and carries on from that selection.
+
+`s` works like flash.nvim. I type a few letters of the text I want. Every match
+on screen lights up with a label after it, and pressing the label lands there.
+`Enter` takes the first match, Backspace removes a letter, and `Esc` backs out.
+A label never uses a letter that could be the next one I type.
+
+`S` labels paragraphs, headings, list items, table cells, whole code blocks and
+inline code. `S`, a label, then `y` copies a code block in three keys.
+
+At the cursor:
+
+| Key | What it does |
+|---|---|
+| `h` `l`, `←` `→` | Move one letter left or right. |
+| `j` `k`, `↓` `↑` | Move one line down or up. |
+| `w` `e` `b` | Move by word. |
+| `0` `$` | Start or end of the line. |
+| `gg` `G` | First or last text of the page. |
+| `d` `u` | Half a screen down or up. |
+| `s` | Jump to text on screen. |
+| `/` `n` `N` | Find, and move the cursor to each match. |
+| `v` or `Enter` | Start selecting from the cursor. After `V`, `Enter` selects lines. |
+| `V` | Start selecting whole lines. |
+| `S` | Select a block by its label. |
+| `Esc` | Clear a search if there is one. Otherwise leave. |
+
+While selecting, the same moves extend the selection, and:
+
+| Key | What it does |
+|---|---|
+| `s` | Extend to a match on screen. |
+| `S` | Replace the selection with a block. |
 | `o` | Swap which end of the selection moves. |
-| `y` | Copy the selection and stop. |
-| `v` `V` | Switch between letters and lines. Pressing the current one stops. |
-| `Esc` | Stop and clear the selection. |
+| `y` | Copy the selection and leave. |
+| `v` `V` | Switch between letters and lines. Pressing the current one goes back to the cursor. |
+| `Esc` | Drop the selection and go back to the cursor. |
 
-Numbers repeat here too: `3w` extends three words. `⌘C` and `Ctrl+C` still
-copy as usual.
+A block marks the cursor. Once a selection starts, a thin bar marks the end
+that moves. Numbers repeat here too: `3w` moves three words. `⌘C` and `Ctrl+C`
+still copy as usual. A click leaves.
+
+Two limits: the cursor can't enter text inside a shadow root, or inside a text
+field, which has its own caret. In an iframe, focus the frame first.
 
 ### Open
 
@@ -275,6 +310,9 @@ idle tab costs nothing. `SPEC.md` is the contract.
 - Very dense link lists, like a comma list of links in a Wikipedia article, can
   still put a hint over a link's first letter.
 - Find doesn't search inside shadow roots or iframes.
+- The visual mode cursor, `s` and `S` don't reach text inside shadow roots or
+  text fields. In an iframe they work once the frame has focus.
+- `s` and `S` only see text that is on screen. Scroll first, or use `/`.
 - Hover can't trigger menus built only with CSS `:hover`.
 - Marks last until the page reloads.
 - After glint updates, already-open tabs need a reload to use the new version.
@@ -283,8 +321,9 @@ idle tab costs nothing. `SPEC.md` is the contract.
 
 The keys and the idea come from [Vimium](https://github.com/philc/vimium) (MIT).
 Text filtering and the focus on hint placement come from
-[Link Hints](https://github.com/lydell/LinkHints) (MIT). No code is copied from
-either. The colors are PRISM from my [glass](https://github.com/rashedInt32/glass).
+[Link Hints](https://github.com/lydell/LinkHints) (MIT). The `s` jump and its
+labels come from [flash.nvim](https://github.com/folke/flash.nvim). No code is
+copied from any of them. The colors are PRISM from my [glass](https://github.com/rashedInt32/glass).
 
 ## License
 
