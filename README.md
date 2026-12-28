@@ -1,4 +1,4 @@
-# glint
+# <img src="assets/icon-128.png" width="36" height="36" alt="" align="top"> glint
 
 Keyboard browsing for Chrome, with hints that don't get in the way.
 
@@ -28,8 +28,9 @@ the s[EF]rce of T3 Code[FF]night         the source of T3 Code tonight
 - **Filter by text.** Press `/` in hint mode and type part of a link's text.
   One match clicks right away.
 - **Selecting starts where I say.** `v` shows a cursor first and selects
-  nothing until I start it. `s` jumps the cursor to any text on screen, like
-  flash.nvim. `S` labels each paragraph and code block, and a label selects it.
+  nothing until I start it. `s` jumps the cursor to any text on the page, like
+  flash.nvim with the reach of `⌘F`. `S` labels each paragraph and code block,
+  and a label selects it.
 - **The rest of Vimium.** Find, marks, the omnibar, tab search, counts and the
   tab keys. Find paints matches without touching the page.
 - **Above pop-ups.** Hints draw in the browser's top layer, over open dialogs.
@@ -125,8 +126,16 @@ Selecting takes two steps, like Vim. First a cursor, then a selection from it.
 |---|---|
 | `v` | Show a cursor on the page. Nothing is selected yet. |
 | `V` | The same, ready to select whole lines. |
-| `s` | Jump: put the cursor on any text on screen. |
+| `s` | Jump: put the cursor on any text on the page. |
 | `S` | Label every block of text on screen. Pressing a label selects that block. |
+
+The pill at the bottom of the screen names the mode I'm in:
+
+- **Cursor.** A block cursor moves over the text. Nothing is selected.
+- **Visual.** A selection grows from where the cursor was, letter by letter.
+- **Visual line.** The same, in whole lines.
+- **Jump.** I'm typing text to go to. The pill shows what I typed and a count.
+- **Block.** Every block on screen has a label, waiting for me to pick one.
 
 The cursor first shows at the find match, else a caret I placed with the mouse,
 else where I last left it on this page, else the first line of the page's main
@@ -134,10 +143,25 @@ text. That is only a first guess. The cursor reaches every visible letter,
 menus and pinned bars included. If I already selected text with the mouse, `v`
 skips the cursor and carries on from that selection.
 
-`s` works like flash.nvim. I type a few letters of the text I want. Every match
-on screen lights up with a label after it, and pressing the label lands there.
-`Enter` takes the first match, Backspace removes a letter, and `Esc` backs out.
-A label never uses a letter that could be the next one I type.
+`s` is flash.nvim crossed with the browser's own find. I type a few letters of
+the text I want and it searches the whole page. Every match lights up. One is
+the current match, in yellow, and the pill counts it: `2/5`. If no match is on
+screen, the page scrolls to the first one below.
+
+In a jump:
+
+| Key | What it does |
+|---|---|
+| a label | Go to that match. Matches on screen each get a label after them. |
+| `Tab`, `Ctrl+n`, `↓` | Make the next match current and scroll to it. |
+| `Shift+Tab`, `Ctrl+p`, `↑` | The same, for the previous match. |
+| `Enter` | Go to the current match. |
+| Backspace | Remove a letter. With nothing typed, back out. |
+| `Esc` | Back out, and scroll back to where I started. |
+
+A label never uses a letter that could be the next one I type. An uppercase
+letter makes the search match case. On Windows and Linux, Chrome keeps
+`Ctrl+N` for a new window, so use `Tab` there.
 
 `S` labels paragraphs, headings, list items, table cells, whole code blocks and
 inline code. `S`, a label, then `y` copies a code block in three keys.
@@ -152,7 +176,7 @@ At the cursor:
 | `0` `$` | Start or end of the line. |
 | `gg` `G` | First or last text of the page. |
 | `d` `u` | Half a screen down or up. |
-| `s` | Jump to text on screen. |
+| `s` | Jump to text anywhere on the page. |
 | `/` `n` `N` | Find, and move the cursor to each match. |
 | `v` or `Enter` | Start selecting from the cursor. After `V`, `Enter` selects lines. |
 | `V` | Start selecting whole lines. |
@@ -163,7 +187,7 @@ While selecting, the same moves extend the selection, and:
 
 | Key | What it does |
 |---|---|
-| `s` | Extend to a match on screen. |
+| `s` | Extend to a match anywhere on the page. |
 | `S` | Replace the selection with a block. |
 | `o` | Swap which end of the selection moves. |
 | `y` | Copy the selection and leave. |
@@ -173,6 +197,10 @@ While selecting, the same moves extend the selection, and:
 A block marks the cursor. Once a selection starts, a thin bar marks the end
 that moves. Numbers repeat here too: `3w` moves three words. `⌘C` and `Ctrl+C`
 still copy as usual. A click leaves.
+
+The motion is small. The cursor slides to its new place, labels fade in, and
+the pill's words cross-fade when the mode changes. All of it is off when the
+system asks for reduced motion.
 
 Two limits: the cursor can't enter text inside a shadow root, or inside a text
 field, which has its own caret. In an iframe, focus the frame first.
@@ -312,7 +340,8 @@ idle tab costs nothing. `SPEC.md` is the contract.
 - Find doesn't search inside shadow roots or iframes.
 - The visual mode cursor, `s` and `S` don't reach text inside shadow roots or
   text fields. In an iframe they work once the frame has focus.
-- `s` and `S` only see text that is on screen. Scroll first, or use `/`.
+- `S` only labels blocks that are on screen. Scroll first, or jump near with `s`.
+- `s` stops at 1,000 matches, as find does. The count then ends in `+`.
 - Hover can't trigger menus built only with CSS `:hover`.
 - Marks last until the page reloads.
 - After glint updates, already-open tabs need a reload to use the new version.
