@@ -46,6 +46,8 @@ export const commandIds = [
   'findPrev',
   'visualMode',
   'visualLine',
+  'visualJump',
+  'visualBlock',
   'tabSearch',
   'openUrl',
   'openUrlNewTab',
@@ -71,7 +73,8 @@ export const commandGroups: readonly (readonly [string, readonly (readonly [Comm
   ]],
   ['Find and select', [
     ['find', 'Find text on the page'], ['findNext', 'Next match'], ['findPrev', 'Previous match'],
-    ['visualMode', 'Select text with the keyboard'], ['visualLine', 'Select whole lines'],
+    ['visualMode', 'Show a cursor, then select text from it'], ['visualLine', 'The same, selecting whole lines'],
+    ['visualJump', 'Jump the cursor to text on screen'], ['visualBlock', 'Select a paragraph or code block by label'],
   ]],
   ['Open', [
     ['openUrl', 'Open a URL, bookmark or history page'], ['openUrlNewTab', 'Same, in a new tab'],
@@ -202,6 +205,8 @@ export const defaultKeymap: Readonly<Record<string, CommandId>> = {
   N: 'findPrev',
   v: 'visualMode',
   V: 'visualLine',
+  s: 'visualJump',
+  S: 'visualBlock',
   T: 'tabSearch',
   o: 'openUrl',
   O: 'openUrlNewTab',

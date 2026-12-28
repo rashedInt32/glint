@@ -65,7 +65,9 @@ Done in one line: the owner switches Vimium off and doesn't miss it for a week.
 | `⌥p` `⌥m` | toggle pin / mute |
 | `W` | move tab to a new window |
 | `/` `n` `N` | find with CSS Custom Highlights, smartcase. n and N pass to the page until a search exists |
-| `v` `V` | visual mode, character / line. `y` copies |
+| `v` `V` | visual mode, cursor first. A block cursor shows and nothing is selected. `v` or `Enter` then selects by character, `V` by line. `y` copies. `Esc` steps back: selection, cursor, page. Changed 2026-12-28: `v` used to select one letter at a guessed spot, which the owner found arbitrary |
+| `s` | jump, like flash.nvim: type letters of on-screen text, then a label. Moves the cursor, or extends a selection. Added 2026-12-28 |
+| `S` | block picker: labels each paragraph, heading, list item, table cell, code block and inline code on screen. A label selects the block. Added 2026-12-28 |
 | `o` `O` | omnibar: URL or search, plus history and bookmarks once allowed |
 | `b` `B` | bookmarks |
 | `T` | tab search |

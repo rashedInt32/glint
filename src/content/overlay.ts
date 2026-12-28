@@ -83,6 +83,31 @@ const css = `
   font: 600 12px/18px ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
 }
 .visualpill .keys { margin-left: 12px; color: var(--typed); font-weight: 400; }
+.visualpill .query { margin-left: 10px; font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+.visualpill .query::after {
+  content: ""; display: inline-block; width: 1px; height: 13px; margin-left: 1px;
+  vertical-align: -2px; background: var(--fg);
+}
+/* The selection's moving end. The ring shows once, where the selection lands. */
+.vcursor {
+  position: absolute; width: 2px; margin-left: -1px; border-radius: 1px;
+  background: var(--outline); box-shadow: 0 0 0 1px var(--bg);
+}
+.vcursor[hidden], .visualpill[hidden] { display: none; }
+/* Before a selection starts, the cursor is a block over one letter. */
+.vcursor.block {
+  margin-left: 0; border-radius: 2px;
+  background: color-mix(in srgb, var(--outline) 45%, transparent); box-shadow: 0 0 0 1px var(--outline);
+}
+/* A block's label sits in the margin to its left when there's room. */
+.hint.before { transform: translateX(-100%); }
+.vcursor.ping::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  box-sizing: border-box; border: 2px solid var(--outline); border-radius: 50%;
+  opacity: 0; animation: ping 0.6s ease-out;
+}
+@keyframes ping { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vcursor.ping::after { animation: none; } }
 
 /* frames: styles below */
 

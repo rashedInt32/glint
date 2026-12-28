@@ -16,8 +16,11 @@ export type FindDeps = { theme: () => Theme }
 export type Find = Feature & {
   // Is there a search for n and N to step through?
   hasQuery(): boolean
-  // The current match, where visual mode starts its selection.
+  // The current match, where visual mode puts its cursor.
   current(): Range | null
+  // Visual mode listens while it's open. It hears the match that Enter, n or N
+  // landed on, or null when the bar closes with nothing found.
+  watch(heard: ((match: Range | null) => void) | null): void
 }
 
 // Past these, a search stops early so typing stays fast on huge pages.
@@ -71,18 +74,19 @@ export function pieceAt(starts: readonly number[], offset: number): number {
 }
 
 // Tags that start a new line. Text never matches across them.
-const blockTags = new Set([
+export const blockTags = new Set([
   'ADDRESS', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'BODY', 'BUTTON', 'DD', 'DETAILS', 'DIALOG', 'DIV', 'DL', 'DT',
   'FIELDSET', 'FIGCAPTION', 'FIGURE', 'FOOTER', 'FORM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HEADER', 'LI',
   'MAIN', 'NAV', 'OL', 'P', 'PRE', 'SECTION', 'SUMMARY', 'TABLE', 'TD', 'TH', 'TR', 'UL',
 ])
 const skipTags = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'SELECT', 'OPTION', 'TEMPLATE'])
 
-type PageBlock = Block & { nodes: Text[] }
+export type PageBlock = Block & { nodes: Text[] }
 
 // One pass over the page's text. Built on the first typed letter and kept
 // for the rest of the search, so each later letter only runs the regex.
-function indexPage(): PageBlock[] {
+// `keep` can leave out text by its parent element, e.g. text off screen.
+export function indexPage(keep: (parent: Element) => boolean = () => true): PageBlock[] {
   const blocks: PageBlock[] = []
   const blockOf = new Map<Element, Element>()
   const closestBlock = (el: Element): Element => {
@@ -100,7 +104,13 @@ function indexPage(): PageBlock[] {
   let current: PageBlock | null = null
   let seen = 0
   for (let node = walker.nextNode() as Text | null; node && seen < maxTextNodes; node = walker.nextNode() as Text | null, seen++) {
-    const block = closestBlock(node.parentElement!)
+    const parent = node.parentElement!
+    if (!keep(parent)) {
+      // Text on either side of a gap must not join into one match.
+      last = null
+      continue
+    }
+    const block = closestBlock(parent)
     if (block !== last || !current) {
       current = { text: '', starts: [], nodes: [] }
       blocks.push(current)
@@ -111,6 +121,13 @@ function indexPage(): PageBlock[] {
     current.text += node.data
   }
   return blocks
+}
+
+// The text node and offset for an offset into a block's joined text.
+export function pointAt(b: PageBlock, offset: number, end: boolean): [Text, number] {
+  // An end offset on a piece boundary belongs to the earlier piece.
+  const i = pieceAt(b.starts, end ? offset - 1 : offset)
+  return [b.nodes[i]!, offset - b.starts[i]!]
 }
 
 // A live range for a match, for measuring, scrolling and selecting.
@@ -138,14 +155,15 @@ export function reveal(range: Range): void {
 const highlightCss = `
 ::highlight(glint-find) { background-color: rgba(140, 111, 240, 0.4); }
 ::highlight(glint-find-current) { background-color: #ffd84d; color: #111; }
+::highlight(glint-jump) { background-color: rgba(140, 111, 240, 0.4); }
 `
 
 let sheet: CSSStyleSheet | null = null
 
 // The ::highlight rules. Adding a sheet restyles the whole page, ~80ms on a
 // huge one, so it goes in before the first letter and then stays. With no
-// highlights registered it paints nothing.
-function addSheet(): void {
+// highlights registered it paints nothing. Jump paints its matches with it too.
+export function addSheet(): void {
   if (!sheet) {
     sheet = new CSSStyleSheet()
     sheet.replaceSync(highlightCss)
@@ -163,6 +181,8 @@ export function createFind(deps: FindDeps): Find {
   let pageIndex: PageBlock[] | null = null
   // The link we focused for the current match, so stepping off it can blur it.
   let focused: HTMLElement | null = null
+  let heard: ((match: Range | null) => void) | null = null
+  const tell = (): void => heard?.(search?.matches.length ? toRange(search.matches[search.index]!) : null)
 
   const tokens = () => tokensFor(deps.theme(), pageIsDark)
 
@@ -183,19 +203,14 @@ export function createFind(deps: FindDeps): Find {
       }
       return v
     }
-    const point = (b: PageBlock, offset: number, end: boolean): [Text, number] => {
-      // An end offset on a piece boundary belongs to the earlier piece.
-      const i = pieceAt(b.starts, end ? offset - 1 : offset)
-      return [b.nodes[i]!, offset - b.starts[i]!]
-    }
     const hits = matchBlocks(blocks, pattern, maxMatches, (hit) => {
       const b = blocks[hit.block]!
-      return shown(point(b, hit.start, false)[0].parentElement)
+      return shown(pointAt(b, hit.start, false)[0].parentElement)
     })
     const matches = hits.map((hit) => {
       const b = blocks[hit.block]!
-      const [startContainer, startOffset] = point(b, hit.start, false)
-      const [endContainer, endOffset] = point(b, hit.end, true)
+      const [startContainer, startOffset] = pointAt(b, hit.start, false)
+      const [endContainer, endOffset] = pointAt(b, hit.end, true)
       return new StaticRange({ startContainer, startOffset, endContainer, endOffset })
     })
     return { query, matches, capped: hits.length >= maxMatches, index: firstOnScreen(matches) }
@@ -319,15 +334,20 @@ export function createFind(deps: FindDeps): Find {
     const { x, y } = bar!
     stop()
     scrollTo({ left: x, top: y, behavior: 'instant' })
+    tell()
   }
 
   function commit(): void {
-    if (!search?.matches.length) return stop()
+    if (!search?.matches.length) {
+      stop()
+      return tell()
+    }
     closeBar()
     committed = true
     focusLink()
     addEventListener('keydown', onEscape, true)
     addEventListener('pointerdown', onPointer, true)
+    tell()
   }
 
   function step(by: number): void {
@@ -347,6 +367,7 @@ export function createFind(deps: FindDeps): Find {
     if (bar) return showBar()
     focusLink()
     toast(countText(search), tokens(), 1000)
+    tell()
   }
 
   function key(e: KeyEventLike): boolean {
@@ -381,5 +402,8 @@ export function createFind(deps: FindDeps): Find {
     stop,
     hasQuery: () => committed && !!search?.matches.length,
     current: () => (search?.matches.length ? toRange(search.matches[search.index]!) : null),
+    watch: (fn) => {
+      heard = fn
+    },
   }
 }

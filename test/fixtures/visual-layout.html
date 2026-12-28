@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>visual layout</title>
+    <style>
+      body { margin: 0; display: flex; font: 16px/1.5 sans-serif; background: #0b0b0c; color: #ddd; }
+      /* A plain div pinned to the screen, as docs sites build their menus. */
+      #side { position: sticky; top: 0; width: 220px; height: 100vh; padding: 8px 16px; box-sizing: border-box; }
+      #side a { display: block; color: inherit; }
+      main { flex: 1; padding: 64px 48px 0; }
+      p, h3 { margin: 0 0 12px; }
+      pre { margin: 0 0 24px; padding: 12px; font: 13px/1.5 monospace; background: #151517; }
+      #far { margin-top: 2000px; }
+    </style>
+  </head>
+  <body>
+    <div id="side">
+      <a href="#1">How a computer runs code</a>
+      <a href="#2">Values, types and memory</a>
+      <a href="#3">Recursion</a>
+    </div>
+    <main>
+      <p id="lead">object is always new.</p>
+      <h3 id="drill-title">1. Drill</h3>
+      <p id="task">Write the check behind <code>React.memo</code>.</p>
+      <pre id="drill"><span>import</span> assert <span>from</span> <span>'node:assert/strict'</span>;
+<span>function</span> <span>shallowEqual</span>(a, b) {
+  <span>// your code</span>
+}
+assert.<span>equal</span>(<span>shallowEqual</span>({ a: 1 }, { a: 1, b: 2 }), <span>false</span>);</pre>
+      <h3>2. Work bug</h3>
+      <pre id="bug"><span>import</span> assert <span>from</span> <span>'node:assert/strict'</span>;
+assert.<span>equal</span>(after.coupon, before.coupon);</pre>
+      <p id="far">zebra below the fold</p>
+    </main>
+  </body>
+</html>
